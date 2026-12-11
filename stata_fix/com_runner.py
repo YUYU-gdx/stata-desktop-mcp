@@ -78,8 +78,15 @@ class ComStataRunner:
         log_path = self.log_path_factory()
         try:
             app = self._ensure_app()
-            for command in self._logged_commands(code, log_path, echo=echo):
-                app.DoCommand(command)
+            commands = self._logged_commands(code, log_path, echo=echo)
+            rc = 0
+            try:
+                for command in commands[:-1]:
+                    rc = app.DoCommand(command) or 0
+                    if rc:
+                        break
+            finally:
+                app.DoCommand(commands[-1])
             output = self._read_log(log_path)
         except ModuleNotFoundError:
             return StataRunResult(
@@ -93,9 +100,9 @@ class ComStataRunner:
             self._cleanup_log(log_path)
 
         return StataRunResult(
-            rc=0,
+            rc=rc,
             output=output,
-            error="",
+            error=f"Stata returned r({rc})." if rc else "",
         )
 
     def _ensure_app(self):

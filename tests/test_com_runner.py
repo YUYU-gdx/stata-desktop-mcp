@@ -208,3 +208,27 @@ def test_com_runner_default_log_path_uses_workspace(tmp_path, monkeypatch):
 
     assert path.parent == tmp_path / ".stata-fix"
     assert path.name.startswith("stata-fix-com-")
+
+
+def test_com_runner_preserves_stata_command_error(monkeypatch, tmp_path):
+    _, app = install_fake_win32com(monkeypatch)
+    install = StataInstallation(tmp_path / "StataMP-64.exe", tmp_path, "mp", "")
+    log_path = tmp_path / "stata.log"
+
+    def execute(command):
+        app.commands.append(command)
+        if command == "bad_command":
+            return 199
+        if command == "log close stata_fix_mcp":
+            log_path.write_text("unrecognized command", encoding="utf-8")
+        return 0
+
+    app.DoCommand = execute
+    result = ComStataRunner(install, log_path_factory=lambda: log_path).run(
+        "bad_command\ndisplay 4"
+    )
+
+    assert result.rc == 199
+    assert result.output == "unrecognized command"
+    assert "display 4" not in app.commands
+    assert app.commands[-1] == "log close stata_fix_mcp"

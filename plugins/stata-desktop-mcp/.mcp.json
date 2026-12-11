@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "stata_desktop": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/YUYU-gdx/stata-desktop-mcp.git@v0.2.0",
+        "stata-desktop-mcp"
+      ]
+    }
+  }
+}

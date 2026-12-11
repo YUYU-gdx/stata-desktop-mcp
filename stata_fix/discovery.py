@@ -46,6 +46,13 @@ def discover_stata(search_roots: Iterable[Path | str] | None = None) -> StataIns
     if found.binary is not None:
         return found
 
+    if os.name == "nt" and search_roots is None:
+        for folder in _windows_install_locations():
+            for binary in _binaries_in_directory(folder):
+                if _is_usable_file(binary):
+                    diagnostics.append(f"Found Stata in Windows installed-apps registry: {folder}")
+                    return _installation_from_binary(binary, diagnostics)
+
     roots = [Path(root) for root in search_roots] if search_roots is not None else _default_search_roots()
     for root in roots:
         for binary in _candidate_binaries(root):
@@ -93,6 +100,30 @@ def _from_path(diagnostics: list[str]) -> StataInstallation:
 
     diagnostics.append("No known Stata executable found on PATH.")
     return StataInstallation(None, None, None, "\n".join(diagnostics))
+
+
+def _windows_install_locations() -> Iterable[Path]:
+    import winreg
+
+    key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            access = winreg.KEY_READ | view
+            try:
+                with winreg.OpenKey(hive, key_path, 0, access) as parent:
+                    for index in range(winreg.QueryInfoKey(parent)[0]):
+                        try:
+                            name = winreg.EnumKey(parent, index)
+                            with winreg.OpenKey(parent, name, 0, access) as entry:
+                                display, _ = winreg.QueryValueEx(entry, "DisplayName")
+                                if str(display).lower().startswith("stata"):
+                                    location, _ = winreg.QueryValueEx(entry, "InstallLocation")
+                                    if isinstance(location, str) and location.strip():
+                                        yield Path(os.path.expandvars(location.strip().strip('"')))
+                        except OSError:
+                            continue
+            except OSError:
+                continue
 
 
 def _default_search_roots() -> list[Path]:

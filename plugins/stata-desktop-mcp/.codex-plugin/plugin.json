@@ -1,0 +1,12 @@
+{
+  "name": "stata-desktop-mcp",
+  "version": "0.2.0",
+  "description": "Run local Stata and retrieve CSMAR research data with a bundled workflow skill.",
+  "author": {
+    "name": "YUYU-gdx"
+  },
+  "license": "MIT",
+  "skills": "./skills",
+  "mcp": "./.mcp.json",
+  "display_name": "Stata Desktop MCP"
+}

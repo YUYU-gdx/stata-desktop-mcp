@@ -1,12 +1,12 @@
 [project]
-name = "stata-fix"
-version = "0.1.4"
+name = "stata-desktop-mcp"
+version = "0.2.0"
 description = "MCP server for running local Stata through COM, GUI automation, or pystata"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
-    "mcp>=1.27.1",
+    "mcp>=1.27.1,<2",
     "pywin32>=306; sys_platform == 'win32'",
 ]
 keywords = ["mcp", "stata", "automation", "pystata"]
@@ -17,12 +17,18 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 
+[project.urls]
+Repository = "https://github.com/YUYU-gdx/stata-desktop-mcp"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stata_fix"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project.scripts]
-stata-fix-mcp = "stata_fix.mcp_server:main"
+stata-desktop-mcp = "stata_fix.mcp_server:main"
 
 [dependency-groups]
 dev = [

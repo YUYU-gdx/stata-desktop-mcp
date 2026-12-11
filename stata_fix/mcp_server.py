@@ -13,7 +13,7 @@ from .paths import runtime_dir
 from .pystata_runner import PyStataRunner
 
 
-mcp = FastMCP("stata-fix")
+mcp = FastMCP("stata-desktop-mcp")
 _runner_override = None
 
 
@@ -72,7 +72,7 @@ def register_stata_com(installation) -> bool:
 async def stata_detect() -> dict[str, object]:
     """Detect the local Stata installation used by this MCP server."""
     installation = discover_stata()
-    runner = create_runner(installation)
+    runner = _runner_override or create_runner(installation)
     return {
         "found": installation.binary is not None,
         "binary": str(installation.binary) if installation.binary is not None else None,

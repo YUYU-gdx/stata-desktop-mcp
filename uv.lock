@@ -644,8 +644,8 @@ wheels = [
 ]
 
 [[package]]
-name = "stata-fix"
-version = "0.1.4"
+name = "stata-desktop-mcp"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "mcp" },
@@ -659,7 +659,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mcp", specifier = ">=1.27.1" },
+    { name = "mcp", specifier = ">=1.27.1,<2" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=306" },
 ]
 

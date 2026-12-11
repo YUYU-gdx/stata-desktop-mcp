@@ -1,0 +1,20 @@
+{
+  "name": "stata-desktop-mcp",
+  "interface": {
+    "displayName": "Stata Desktop MCP"
+  },
+  "plugins": [
+    {
+      "name": "stata-desktop-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/stata-desktop-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
